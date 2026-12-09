@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Qadam Live — Нархоз Университеті Ішкі Картасы</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0F172A;
+    }
+
+    /* Түпнұсқа 360° VR тур қабаты - еш өзгеріссіз толық экранда */
+    .tour-frame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Glassmorphism эффектілері */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 12px 36px -6px rgba(15, 23, 42, 0.22);
+    }
+
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Жұқа скроллбар */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.18);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(37, 99, 235, 0.45);
+    }
+
+    /* Жасырын скроллбар (қабат фильтрлері үшін) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #22C55E;
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Splash экрандағы адам жүрісі іздерінің (Qadam Trail) анимациясы */
+    @keyframes stepAppear {
+      0% {
+        opacity: 0;
+        transform: scale(0.65) translateY(8px);
+      }
+      35% {
+        opacity: 1;
+        transform: scale(1.06) translateY(0);
+      }
+      75% {
+        opacity: 0.72;
+        transform: scale(1) translateY(0);
+      }
+      100% {
+        opacity: 0.25;
+        transform: scale(0.96) translateY(0);
+      }
+    }
+
+    .footstep-anim {
+      opacity: 0;
+      animation: stepAppear 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes logoFloatIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .splash-logo-enter {
+      animation: logoFloatIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes progressLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    .splash-progress {
+      animation: progressLoad 2.7s linear forwards;
+    }
+  </style>
+</head>
+<body class="text-[#0F172A] antialiased selection:bg-[#2563EB] selection:text-white">
+
+  <!-- 0. SPLASH SCREEN (2.8 СЕКУНДТЫҚ QADAM LIVE × NARXOZ ІЗ ҚАЛДЫРУ ИНТРОСЫ) -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-white via-slate-50 to-blue-50/90 flex flex-col items-center justify-center p-6 transition-all duration-700">
+    
+    <!-- Фондағы плавно басып өткен адам іздері (Footstep Trail) -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
+      <div class="relative w-full max-w-2xl h-96">
+        <!-- 1-қадам (сол аяқ) -->
+        <svg class="footstep-anim absolute left-[12%] bottom-[16%] w-10 h-12 text-[#0F172A]/25 -rotate-12" style="animation-delay: 0.15s;" viewBox="0 0 64 76" fill="currentColor">
+          <ellipse cx="43" cy="11" rx="6" ry="8" transform="rotate(14 43 11)"/>
+          <ellipse cx="30" cy="14" rx="3.8" ry="5" transform="rotate(6 30 14)"/>
+          <ellipse cx="21" cy="18" rx="3.2" ry="4.4" transform="rotate(-4 21 18)"/>
+          <ellipse cx="14" cy="23" rx="2.7" ry="3.8" transform="rotate(-14 14 23)"/>
+          <path d="M22 27C30 23 43 24 45 33C47 41 37 47 32 54C28 60 31 69 23 69C16 69 14 60 17 51C19 44 15 31 22 27Z"/>
+        </svg>
+
+        <!-- 2-қадам (оң аяқ) -->
+        <svg class="footstep-anim absolute left-[28%] bottom-[34%] w-11 h-13 text-[#2563EB]/30 rotate-12 scale-x-[-1]" style="animation-delay: 0.48s;" viewBox="0 0 64 76" fill="currentColor">
+          <ellipse cx="43" cy="11" rx="6" ry="8" transform="rotate(14 43 11)"/>
+          <ellipse cx="30" cy="14" rx="3.8" ry="5" transform="rotate(6 30 14)"/>
+          <ellipse cx="21" cy="18" rx="3.2" ry="4.4" transform="rotate(-4 21 18)"/>
+          <ellipse cx="14" cy="23" rx="2.7" ry="3.8" transform="rotate(-14 14 23)"/>
+          <path d="M22 27C30 23 43 24 45 33C47 41 37 47 32 54C28 60 31 69 23 69C16 69 14 60 17 51C19 44 15 31 22 27Z"/>
+        </svg>
+
+        <!-- 3-қадам (сол аяқ) -->
+        <svg class="footstep-anim absolute right-[30%] top-[32%] w-11 h-13 text-[#0F172A]/25 -rotate-6" style="animation-delay: 0.82s;" viewBox="0 0 64 76" fill="currentColor">
+          <ellipse cx="43" cy="11" rx="6" ry="8" transform="rotate(14 43 11)"/>
+          <ellipse cx="30" cy="14" rx="3.8" ry="5" transform="rotate(6 30 14)"/>
+          <ellipse cx="21" cy="18" rx="3.2" ry="4.4" transform="rotate(-4 21 18)"/>
+          <ellipse cx="14" cy="23" rx="2.7" ry="3.8" transform="rotate(-14 14 23)"/>
+          <path d="M22 27C30 23 43 24 45 33C47 41 37 47 32 54C28 60 31 69 23 69C16 69 14 60 17 51C19 44 15 31 22 27Z"/>
+        </svg>
+
+        <!-- 4-қадам (оң аяқ + көк нүкте) -->
+        <svg class="footstep-anim absolute right-[14%] top-[14%] w-12 h-14 text-[#2563EB]/35 rotate-12 scale-x-[-1]" style="animation-delay: 1.15s;" viewBox="0 0 64 76" fill="currentColor">
+          <ellipse cx="43" cy="11" rx="6" ry="8" transform="rotate(14 43 11)"/>
+          <ellipse cx="30" cy="14" rx="3.8" ry="5" transform="rotate(6 30 14)"/>
+          <ellipse cx="21" cy="18" rx="3.2" ry="4.4" transform="rotate(-4 21 18)"/>
+          <ellipse cx="14" cy="23" rx="2.7" ry="3.8" transform="rotate(-14 14 23)"/>
+          <path d="M22 27C30 23 43 24 45 33C47 41 37 47 32 54C28 60 31 69 23 69C16 69 14 60 17 51C19 44 15 31 22 27Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Орталық Qadam Live × Narxoz логотипі -->
+    <div class="relative z-10 flex flex-col items-center text-center splash-logo-enter">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[#2563EB] text-[11px] font-bold tracking-widest uppercase mb-5 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-[#2563EB] animate-ping"></span>
+        Digital Campus Ecosystem
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 bg-white/90 backdrop-blur-xl px-7 py-6 rounded-3xl shadow-2xl shadow-slate-900/10 border border-slate-200/70">
+        <!-- Qadam Live SVG логотипі -->
+        <div class="flex items-center gap-3.5">
+          <svg class="w-12 h-14 shrink-0" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="43" cy="11" rx="6.2" ry="8.2" transform="rotate(14 43 11)" fill="#0F172A"/>
+            <ellipse cx="30.5" cy="13.5" rx="3.8" ry="5.2" transform="rotate(6 30.5 13.5)" fill="#0F172A"/>
+            <ellipse cx="21.5" cy="17.5" rx="3.2" ry="4.5" transform="rotate(-4 21.5 17.5)" fill="#0F172A"/>
+            <ellipse cx="14.5" cy="23" rx="2.7" ry="3.8" transform="rotate(-14 14.5 23)" fill="#0F172A"/>
+            <ellipse cx="9.5" cy="29.5" rx="2.2" ry="3.1" transform="rotate(-24 9.5 29.5)" fill="#0F172A"/>
+            <path d="M18 48C13.5 41 13 31 21 26C29 21 43 22 46 31C48.5 38.5 41 44.5 32 47.5C22.5 50.5 17.5 56.5 20.5 64C23 70 31.5 71.5 37.5 67.5" stroke="#0F172A" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M44 43C38.477 43 34 47.477 34 53C34 59.8 44 69 44 69C44 69 54 59.8 54 53C54 47.477 49.523 43 44 43Z" fill="#2563EB"/>
+            <circle cx="44" cy="53" r="3.8" fill="#FFFFFF"/>
+          </svg>
+          <div class="text-left">
+            <div class="flex items-baseline tracking-tight leading-none">
+              <span class="text-3xl sm:text-4xl font-extrabold text-[#0F172A]">qadam</span>
+              <span class="text-3xl sm:text-4xl font-extrabold text-[#2563EB] ml-1.5">live</span>
+            </div>
+            <p class="text-xs font-medium text-slate-500 mt-1">Әр қадамың — дәл бағыт</p>
+          </div>
+        </div>
+
+        <!-- Бөлгіш × NARXOZ -->
+        <div class="flex items-center gap-3 sm:border-l sm:border-slate-200 sm:pl-5">
+          <span class="text-xl font-bold text-slate-300">×</span>
+          <div class="text-left">
+            <div class="text-xl sm:text-2xl font-black tracking-wider text-[#0F172A]">NARXOZ</div>
+            <div class="text-[11px] font-semibold text-[#2563EB] uppercase tracking-wider">University 360°</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Жүктелу жолағы -->
+      <div class="w-56 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-6">
+        <div class="h-full bg-gradient-to-r from-[#0F172A] to-[#2563EB] rounded-full splash-progress"></div>
+      </div>
+      <p class="text-xs font-medium text-slate-500 mt-2.5">NFC нүктелері мен бос орындар картасы жүктелуде...</p>
+    </div>
+
+    <!-- Өткізіп жіберу батырмасы -->
+    <button
+      onclick="dismissSplash()"
+      class="absolute bottom-6 right-6 text-xs font-semibold text-slate-500 hover:text-[#0F172A] bg-white/80 hover:bg-white px-4 py-2 rounded-xl border border-slate-200/80 transition"
+    >
+      Өткізу →
+    </button>
+  </div>
+
+  <!-- 1. ТҮПНҰСҚА НАРХОЗ 3D VR ІШКІ ТУРЫ (Мүлде өзгертілмеген) -->
+  <iframe
+    id="narxoz3dFrame"
+    class="tour-frame"
+    src="https://mir3d.kz/Narxoz_VR/#media=4&yaw=8.15&pitch=-14.99&fov=110.00"
+    allow="fullscreen; accelerometer; gyroscope; magnetometer; vr; xr-spatial-tracking"
+    allowfullscreen
+    loading="eager"
+  ></iframe>
+
+  <!-- 2. ЖОҒАРҒЫ НАВИГАЦИЯ, NFC НҮКТЕСІ ЖӘНЕ БРЕНД ПАНЕЛІ -->
+  <header id="topBar" class="fixed top-3 left-3 right-3 md:top-4 md:left-4 md:right-4 z-30 pointer-events-none transition-all duration-300">
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      
+      <!-- Сол жақ: Qadam Live × Narxoz логотипі + Іздеу жолағы -->
+      <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 pointer-events-auto">
+        <!-- Бренд логотипі -->
+        <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="resetToMainEntrance()">
+          <svg class="w-8 h-9 shrink-0" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="43" cy="11" rx="6.2" ry="8.2" transform="rotate(14 43 11)" fill="#0F172A"/>
+            <ellipse cx="30.5" cy="13.5" rx="3.8" ry="5.2" transform="rotate(6 30.5 13.5)" fill="#0F172A"/>
+            <ellipse cx="21.5" cy="17.5" rx="3.2" ry="4.5" transform="rotate(-4 21.5 17.5)" fill="#0F172A"/>
+            <ellipse cx="14.5" cy="23" rx="2.7" ry="3.8" transform="rotate(-14 14.5 23)" fill="#0F172A"/>
+            <ellipse cx="9.5" cy="29.5" rx="2.2" ry="3.1" transform="rotate(-24 9.5 29.5)" fill="#0F172A"/>
+            <path d="M18 48C13.5 41 13 31 21 26C29 21 43 22 46 31C48.5 38.5 41 44.5 32 47.5C22.5 50.5 17.5 56.5 20.5 64C23 70 31.5 71.5 37.5 67.5" stroke="#0F172A" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M44 43C38.477 43 34 47.477 34 53C34 59.8 44 69 44 69C44 69 54 59.8 54 53C54 47.477 49.523 43 44 43Z" fill="#2563EB"/>
+            <circle cx="44" cy="53" r="3.8" fill="#FFFFFF"/>
+          </svg>
+          <div class="flex flex-col">
+            <div class="flex items-baseline tracking-tight leading-none">
+              <span class="text-lg sm:text-xl font-extrabold text-[#0F172A]">qadam</span>
+              <span class="text-lg sm:text-xl font-extrabold text-[#2563EB] ml-1">live</span>
+              <span class="hidden sm:inline-block text-xs font-extrabold text-slate-400 ml-1.5">× NARXOZ</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="relative flex h-2 w-2 live-dot">
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span class="text-[11px] font-semibold text-slate-600">Digital Campus • 360° Навигатор</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Іздеу өрісі -->
+        <div class="relative flex-1 max-w-xs sm:max-w-sm ml-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="A1, B2, кітапхана, 302..."
+            class="w-full bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-xs sm:text-sm text-[#0F172A] placeholder-slate-400 pl-9 pr-8 py-2 rounded-xl border border-slate-200/80 focus:border-[#2563EB] focus:outline-none transition"
+            oninput="handleSearch(this.value)"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Таза 360° режим батырмасы -->
+        <button
+          id="cleanModeBtn"
+          onclick="toggleCleanMode()"
+          title="Тек 360° картаны көру"
+          class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#0F172A] text-white hover:bg-[#1E293B] transition shadow-sm"
+        >
+          <svg class="w-4 h-4 text-[#60A5FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+          </svg>
+          <span class="hidden sm:inline">Таза 360°</span>
+        </button>
+      </div>
+
+      <!-- Оң жақ: NFC Белгісі (Сіздің орныңыз) + Бос орын есептегіш -->
+      <div class="flex items-center gap-2 pointer-events-auto overflow-x-auto no-scrollbar">
+        <!-- NFC Нүкте таңдағыш және NFC Tap симуляторы -->
+        <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2 shrink-0 border border-blue-200/80">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-[#2563EB]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+            </svg>
+            <span class="hidden sm:inline">NFC Нүкте:</span>
+          </div>
+          <select
+            id="nfcPointSelect"
+            onchange="changeNfcPoint(this.value)"
+            class="bg-slate-100/90 hover:bg-white text-xs font-bold text-[#0F172A] px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-[#2563EB] focus:outline-none cursor-pointer"
+          >
+            <option value="NFC-01">NFC-01: Бас кіреберіс (A1)</option>
+            <option value="NFC-02">NFC-02: Орталық Атриум (A2)</option>
+            <option value="NFC-03">NFC-03: Кітапхана 2-қабат (B1)</option>
+            <option value="NFC-04">NFC-04: Коворкинг аймағы (B2)</option>
+          </select>
+          <button
+            onclick="simulateNfcTap()"
+            title="NFC стикерге телефонды тигізуді тексеру"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#2563EB] hover:bg-blue-700 text-white transition flex items-center gap-1 shrink-0 shadow-sm"
+          >
+            <span>NFC Tap</span>
+          </button>
+        </div>
+
+        <!-- Жалпы бос орын көрсеткіші -->
+        <div class="glass-dark text-white rounded-2xl px-3.5 py-2 flex items-center gap-2 shrink-0">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
+          <div class="text-xs">
+            <span class="text-slate-300">Бос орын:</span>
+            <strong id="totalFreeCounter" class="text-white font-bold ml-1">103 / 245</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ТАЗА РЕЖИМ КЕЗІНДЕ ҚАЙТА ОРАЛУ БАТЫРМАСЫ -->
+  <button
+    id="exitCleanModeBtn"
+    onclick="toggleCleanMode()"
+    class="hidden fixed top-4 right-4 z-40 glass-dark text-white px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 hover:bg-[#2563EB] transition shadow-xl"
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+    <span>Qadam Live панелін ашу</span>
+  </button>
+
+  <!-- 3. СОЛ ЖАҚ: DIGITAL CAMPUS ПАНЕЛІ (A1-C2 ЖЫЛДАМ БАҒЫТТАР + БОС ҮСТЕЛДЕР БРОНЫ) -->
+  <aside id="placesDrawer" class="fixed left-3 right-3 bottom-3 md:right-auto md:top-[84px] md:bottom-4 md:w-[415px] z-20 flex flex-col pointer-events-none transition-all duration-300">
+    <div class="glass-panel rounded-3xl flex flex-col max-h-[52vh] md:max-h-full overflow-hidden pointer-events-auto">
+      
+      <!-- Екі негізгі қолданушы режимі (Tabs): Жаңадан келушілер vs Бос орындар -->
+      <div class="p-2.5 bg-slate-100/80 border-b border-slate-200/80 flex items-center gap-1.5 shrink-0">
+        <button
+          id="tabNavigatorBtn"
+          onclick="switchMainTab('navigator')"
+          class="flex-1 py-2 px-3 rounded-2xl text-xs font-extrabold bg-[#0F172A] text-white shadow-sm transition flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-[#60A5FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+          </svg>
+          <span>Бағыттар (A1–C2)</span>
+        </button>
+
+        <button
+          id="tabDesksBtn"
+          onclick="switchMainTab('desks')"
+          class="flex-1 py-2 px-3 rounded-2xl text-xs font-extrabold text-slate-600 hover:text-[#0F172A] hover:bg-white/70 transition flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>Үстел брондау (Live)</span>
+        </button>
+
+        <!-- Мобильді жинау/ашу батырмасы -->
+        <button
+          onclick="toggleMobileDrawer()"
+          class="md:hidden p-2 rounded-xl bg-white text-slate-600 border border-slate-200"
+          aria-label="Панельді жинау"
+        >
+          <svg id="mobileDrawerChevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- ПАНЕЛЬ МАЗМҰНЫ -->
+      <div id="drawerBody" class="flex-1 overflow-y-auto custom-scroll">
+        
+        <!-- TAB 1: ЖАҢАДАН КЕЛУШІЛЕР МЕН КАБИНЕТТЕР (A1-C2 БАТЫРМАЛАРЫ + ТІЗІМ) -->
+        <div id="navigatorTabContent" class="p-3.5 space-y-3.5">
+          
+          <!-- A1 - C2 Жылдам бағыттаушы батырмалар торы -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Жылдам бағыт батырмалары (Zone Codes)</span>
+              <span id="currentStartLabel" class="text-[11px] font-bold text-[#2563EB]">Бастау: NFC-01 (A1)</span>
+            </div>
+            <div id="zoneCodeButtonsGrid" class="grid grid-cols-4 gap-1.5">
+              <!-- JS арқылы A1, A2, A3, B1, B2, B3, C1, C2 толтырылады -->
+            </div>
+          </div>
+
+          <!-- Қабат бойынша сүзгі -->
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1 border-t border-slate-200/70">
+            <button onclick="setFloorFilter('all')" data-floor="all" class="floor-btn active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#2563EB] text-white transition shrink-0">Барлығы</button>
+            <button onclick="setFloorFilter('1-қабат')" data-floor="1-қабат" class="floor-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-200/70 transition shrink-0">1-қабат</button>
+            <button onclick="setFloorFilter('2-қабат')" data-floor="2-қабат" class="floor-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-200/70 transition shrink-0">2-қабат</button>
+            <button onclick="setFloorFilter('3-қабат')" data-floor="3-қабат" class="floor-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-200/70 transition shrink-0">3-қабат</button>
+          </div>
+
+          <!-- Локациялар тізімі -->
+          <div id="locationsList" class="space-y-2">
+            <!-- JS арқылы толтырылады -->
+          </div>
+        </div>
+
+        <!-- TAB 2: КІТАПХАНА & КОВОРКИНГ ҮСТЕЛДЕРІН БРОНДАУ (NFC CHECK-IN) -->
+        <div id="desksTabContent" class="hidden p-3.5 space-y-3.5">
+          <div class="bg-blue-50/90 border border-blue-200/80 rounded-2xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#0F172A]">NFC Үстел брондау жүйесі</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#2563EB] text-white text-[10px] font-bold">1-Click Check-in</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">Кітапхана (B1) немесе Коворкингтегі (B2) бос үстелді таңдап, орынды өзіңізге бекітіңіз.</p>
+          </div>
+
+          <!-- Аймақ таңдау -->
+          <div class="flex items-center gap-1.5">
+            <button id="deskZoneB1Btn" onclick="selectDeskZone('B1')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-[#2563EB] text-white transition">
+              B1: Кітапхана (2-қабат)
+            </button>
+            <button id="deskZoneB2Btn" onclick="selectDeskZone('B2')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              B2: Коворкинг (2-қабат)
+            </button>
+          </div>
+
+          <!-- Үстелдердің интерактивті схемасы -->
+          <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/80">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2.5">
+              <span id="deskZoneHeader" class="font-bold text-[#0F172A]">B1 • Кітапхана оқу залы</span>
+              <div class="flex items-center gap-2">
+                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>Бос</span>
+                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-slate-300 inline-block"></i>Бос емес</span>
+                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-[#2563EB] inline-block"></i>Сіздікі</span>
+              </div>
+            </div>
+
+            <div id="desksGrid" class="grid grid-cols-3 gap-2">
+              <!-- JS арқылы 12 үстел генерацияланады -->
+            </div>
+          </div>
+
+          <!-- Белсенді NFC бронь карточкасы -->
+          <div id="activeBookingBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-emerald-700 uppercase">Сіздің белсенді орныңыз (NFC)</div>
+              <div id="activeBookingText" class="text-xs font-extrabold text-[#0F172A] mt-0.5">B1 Кітапхана • Үстел #04</div>
+            </div>
+            <button onclick="cancelDeskBooking()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition">
+              Босату
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- 4. ТАҢДАЛҒАН КАБИНЕТ / БАҒЫТ ТУРАЛЫ ТОЛЫҚ КАРТОЧКА (NFC БАСТАУ -> МЕЖЕЛІ НҮКТЕ) -->
+  <section id="detailCard" class="hidden fixed left-3 right-3 bottom-3 md:left-[440px] md:right-auto md:bottom-4 md:w-[420px] z-30 pointer-events-auto transition-all duration-300">
+    <div class="glass-panel rounded-3xl p-4 border-2 border-[#2563EB]/40 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-[#2563EB] text-white">B1</span>
+            <span id="detailFloorBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#0F172A] text-white">2-қабат</span>
+            <span id="detailStatusBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-700">Бос</span>
+          </div>
+          <h3 id="detailTitle" class="text-base sm:text-lg font-extrabold text-[#0F172A] mt-1.5">Кітапхана & Оқу залы</h3>
+          <p id="detailSubtitle" class="text-xs text-slate-500">Тыныш оқу аймағы және жеке үстелдер</p>
+        </div>
+        <button onclick="closeDetailCard()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Орын толтырылу прогресс-бары -->
+      <div class="mt-3 bg-slate-100/90 rounded-2xl p-2.5">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1">
+          <span class="text-slate-600">Қазіргі бос орындар:</span>
+          <span id="detailSeatText" class="text-[#0F172A] font-extrabold">18 / 40 бос орын</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="detailProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 55%"></div>
+        </div>
+      </div>
+
+      <!-- Ішкі Маршрут (NFC нүктесінен -> Таңдалған аймаққа) -->
+      <div class="mt-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="detailRouteHeader" class="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+            NFC-01 → B1 Бағыты
+          </span>
+          <span id="detailWalkTime" class="text-[11px] font-bold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/70">~ 90 сек • 65 м</span>
+        </div>
+        <ol id="detailSteps" class="space-y-1.5 text-xs text-slate-700 bg-white/90 rounded-2xl p-3 border border-slate-200/80">
+          <!-- Қадамдар -->
+        </ol>
+      </div>
+
+      <!-- Әрекет батырмалары -->
+      <div class="mt-3 flex items-center gap-2">
+        <button
+          id="reserveBtn"
+          onclick="handleDetailPrimaryAction()"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span id="reserveBtnText">Орынды брондау</span>
+        </button>
+
+        <button
+          onclick="focus360View()"
+          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#0F172A] hover:bg-slate-800 text-white transition flex items-center gap-1.5"
+          title="360° панораманы осы бағытқа бұру"
+        >
+          <svg class="w-4 h-4 text-[#60A5FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>
+          </svg>
+          <span>360° Көру</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ОҢ ЖАҚ ТӨМЕНГІ БҰРЫШ: QADAM AI НАВИГАТОР ЖӘНЕ КӨМЕКШІ -->
+  <div id="aiAssistantContainer" class="fixed right-3 bottom-3 md:right-4 md:bottom-4 z-30 flex flex-col items-end pointer-events-none">
+    
+    <!-- AI Чат терезесі -->
+    <div id="aiChatWindow" class="hidden glass-panel rounded-3xl w-[92vw] sm:w-[400px] mb-3 overflow-hidden shadow-2xl border border-blue-200/80 pointer-events-auto flex flex-col max-h-[75vh]">
+      
+      <!-- Чат тақырыбы -->
+      <div class="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center shadow-inner">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold leading-tight">Qadam AI Навигатор</h3>
+            <p class="text-[11px] text-blue-300">Кабинет табу & Маршрут құру</p>
+          </div>
+        </div>
+        <button onclick="toggleAIChat()" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Хабарламалар аймағы -->
+      <div id="aiMessages" class="p-3.5 space-y-3 overflow-y-auto custom-scroll flex-1 min-h-[200px] max-h-[300px] bg-slate-50/80">
+        <div class="flex items-start gap-2">
+          <div class="w-6 h-6 rounded-lg bg-[#2563EB] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">AI</div>
+          <div class="bg-white rounded-2xl rounded-tl-none p-3 text-xs text-slate-700 shadow-sm border border-slate-200/70 leading-relaxed">
+            Сәлем! Мен <strong>Qadam AI</strong> — Нархоз Digital Campus гидімін. Қай кабинетке (<strong>A1–C2, 215, 302</strong>) барасыз немесе бос үстел іздеп жүрсіз бе? Мен сіздің қазіргі NFC орныңыздан тікелей маршрут сызып беремін!
+          </div>
+        </div>
+      </div>
+
+      <!-- Дайын сұрақтар (Quick Chips) -->
+      <div class="px-3 py-2 bg-white/95 border-t border-slate-200/70">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Дайын сұрақтар және маршруттар:</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="askQuickQuestion('Кітапханада (B1) бос үстел бар ма?')" class="text-[11px] font-semibold bg-blue-50 hover:bg-[#2563EB] text-[#2563EB] hover:text-white px-2.5 py-1 rounded-lg border border-blue-200/80 transition">
+            Кітапханада (B1) бос орын?
+          </button>
+          <button onclick="askQuickQuestion('B2 Коворкингке маршрут көрсет')" class="text-[11px] font-semibold bg-slate-100 hover:bg-[#0F172A] text-slate-700 hover:text-white px-2.5 py-1 rounded-lg transition">
+            B2 Коворкингке маршрут
+          </button>
+          <button onclick="askQuickQuestion('A3 ХҚКО қай жерде орналасқан?')" class="text-[11px] font-semibold bg-slate-100 hover:bg-[#0F172A] text-slate-700 hover:text-white px-2.5 py-1 rounded-lg transition">
+            A3 ХҚКО қайда?
+          </button>
+          <button onclick="askQuickQuestion('C1 302-IT кабинетке қалай барамын?')" class="text-[11px] font-semibold bg-slate-100 hover:bg-[#0F172A] text-slate-700 hover:text-white px-2.5 py-1 rounded-lg transition">
+            302-кабинетке маршрут
+          </button>
+          <button onclick="askQuickQuestion('Қазір қай жерде бос орын көп?')" class="text-[11px] font-semibold bg-slate-100 hover:bg-[#0F172A] text-slate-700 hover:text-white px-2.5 py-1 rounded-lg transition">
+            Ең бос аймақ қайда?
+          </button>
+        </div>
+      </div>
+
+      <!-- Сұрақ жазу өрісі -->
+      <form onsubmit="handleUserChatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input
+          id="aiInput"
+          type="text"
+          placeholder="Мысалы: B1, 215-кабинет немесе асхана..."
+          class="flex-1 bg-slate-100 text-xs text-[#0F172A] placeholder-slate-400 px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+        />
+        <button type="submit" class="p-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- AI Батырмасы (FAB) -->
+    <button
+      id="aiFabBtn"
+      onclick="toggleAIChat()"
+      class="pointer-events-auto group flex items-center gap-2.5 bg-[#0F172A] hover:bg-[#2563EB] text-white pl-3.5 pr-4 py-3 rounded-2xl shadow-2xl border border-white/15 transition-all duration-300"
+    >
+      <div class="w-7 h-7 rounded-xl bg-[#2563EB] group-hover:bg-white group-hover:text-[#2563EB] flex items-center justify-center transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        </svg>
+      </div>
+      <div class="text-left">
+        <div class="text-xs font-extrabold leading-none">Qadam AI</div>
+        <div class="text-[10px] text-blue-300 group-hover:text-blue-100 mt-0.5">Маршрут & Кабинет</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Хабарлама (Toast Notification) -->
+  <div id="toastBox" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 glass-dark text-white px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xl flex items-center gap-2 transition-all">
+    <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+    <span id="toastText">NFC нүктесі жаңартылды</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. SPLASH SCREEN БАСҚАРУ (2.8 СЕКУНД)
+    // =========================================================================
+    function dismissSplash() {
+      const splash = document.getElementById("splashScreen");
+      if (!splash || splash.classList.contains("opacity-0")) return;
+      splash.classList.add("opacity-0", "pointer-events-none");
+      setTimeout(() => {
+        splash.style.display = "none";
+      }, 700);
+    }
+
+    setTimeout(dismissSplash, 2800);
+
+    // =========================================================================
+    // 1. ТҮПНҰСҚА 3D VR ТУР HASH СИНХРОНИЗАЦИЯСЫ (Өзгеріссіз сақталған)
+    // =========================================================================
+    const frame = document.getElementById("narxoz3dFrame");
+    const baseUrl = "https://mir3d.kz/Narxoz_VR/";
+
+    function syncHash() {
+      const hash = window.location.hash || "#media=4&yaw=8.15&pitch=-14.99&fov=110.00";
+      frame.src = baseUrl + hash;
+    }
+
+    window.addEventListener("hashchange", syncHash);
+
+    // =========================================================================
+    // 2. NFC НҮКТЕЛЕРІ ЖӘНЕ НАРХОЗ DIGITAL CAMPUS АЙМАҚТАРЫ (A1-C2)
+    // =========================================================================
+    const nfcLocations = {
+      "NFC-01": {
+        code: "NFC-01",
+        zoneCode: "A1",
+        label: "Бас кіреберіс (A1)",
+        floor: "1-қабат",
+        tourHash: "#media=4&yaw=8.15&pitch=-14.99&fov=110.00"
+      },
+      "NFC-02": {
+        code: "NFC-02",
+        zoneCode: "A2",
+        label: "Орталық Атриум (A2)",
+        floor: "1-қабат",
+        tourHash: "#media=4&yaw=25.00&pitch=-10.00&fov=110.00"
+      },
+      "NFC-03": {
+        code: "NFC-03",
+        zoneCode: "B1",
+        label: "Кітапхана 2-қабат (B1)",
+        floor: "2-қабат",
+        tourHash: "#media=5&yaw=120.00&pitch=-8.00&fov=105.00"
+      },
+      "NFC-04": {
+        code: "NFC-04",
+        zoneCode: "B2",
+        label: "Коворкинг аймағы (B2)",
+        floor: "2-қабат",
+        tourHash: "#media=6&yaw=-45.00&pitch=-10.00&fov=105.00"
+      }
+    };
+
+    const universityZones = [
+      {
+        id: "A1",
+        code: "A1",
+        shortLabel: "Кіреберіс",
+        name: "A1 • Бас кіреберіс & Ресепшн",
+        floor: "1-қабат",
+        category: "entrance",
+        totalSeats: 20,
+        freeSeats: 14,
+        statusType: "free",
+        statusLabel: "Ашық / Еркін",
+        unitLabel: "күту орны",
+        subtitle: "Орталық турникеттер, ақпараттық стенд және күту аймағы",
+        walkMetrics: { "NFC-01": "0 м • Осындасыз", "NFC-02": "25 м • ~30 сек", "NFC-03": "70 м • ~90 сек", "NFC-04": "75 м • ~95 сек" },
+        tourHash: "#media=4&yaw=8.15&pitch=-14.99&fov=110.00",
+        stepsByNfc: {
+          "NFC-01": ["Сіз қазір дәл осы A1 Бас кіреберіс нүктесінде тұрсыз."],
+          "NFC-02": ["Орталық атриумнан негізгі шыны есіктерге қарай 25 метр тіке жүріңіз."],
+          "NFC-03": ["Кітапханадан шығып, орталық баспалдақпен 1-қабатқа түсіңіз де, турникеттерге бет алыңыз."],
+          "NFC-04": ["Коворкингтен шығып, баспалдақпен 1-қабатқа түсіңіз — алдыңызда Бас кіреберіс."]
+        }
+      },
+      {
+        id: "A2",
+        code: "A2",
+        shortLabel: "Атриум",
+        name: "A2 • Бас Атриум / Амфитеатр",
+        floor: "1-қабат",
+        category: "common",
+        totalSeats: 40,
+        freeSeats: 19,
+        statusType: "free",
+        statusLabel: "Бос",
+        unitLabel: "бос орын",
+        subtitle: "Ағаш амфитеатр баспалдақтары, демалыс және қуаттау аймағы",
+        walkMetrics: { "NFC-01": "25 м • ~30 сек", "NFC-02": "0 м • Осындасыз", "NFC-03": "45 м • ~60 сек", "NFC-04": "50 м • ~65 сек" },
+        tourHash: "#media=4&yaw=22.00&pitch=-12.00&fov=110.00",
+        stepsByNfc: {
+          "NFC-01": ["Турникеттерден өткен бойда тіке 25 метр жүріңіз.", "Алдыңызда үлкен ағаш амфитеатр баспалдақтары (A2) ашылады."],
+          "NFC-02": ["Сіз қазір Орталық Атриум (A2) аймағында тұрсыз."],
+          "NFC-03": ["2-қабаттан орталық баспалдақпен төмен түссеңіз, тіке Атриумға шығасыз."],
+          "NFC-04": ["2-қабаттағы оң қанаттан орталық баспалдаққа өтіп, 1-қабатқа түсіңіз."]
+        }
+      },
+      {
+        id: "A3",
+        code: "A3",
+        shortLabel: "ХҚКО",
+        name: "A3 • Студенттерге қызмет көрсету (ХҚКО)",
+        floor: "1-қабат",
+        category: "service",
+        totalSeats: 6,
+        freeSeats: 4,
+        statusType: "free",
+        statusLabel: "4 терезе бос",
+        unitLabel: "терезе бос",
+        subtitle: "Анықтамалар, транскрипт, ID-карта және академиялық кеңес",
+        walkMetrics: { "NFC-01": "30 м • ~40 сек", "NFC-02": "35 м • ~45 сек", "NFC-03": "75 м • ~95 сек", "NFC-04": "80 м • ~100 сек" },
+        tourHash: "#media=4&yaw=-32.00&pitch=-12.00&fov=108.00",
+        stepsByNfc: {
+          "NFC-01": ["Бас кіреберістен өткен бойда сол жақ қанатқа бұрылыңыз.", "Көк маңдайшасы бар «Student Service Center (A3)» аймағына кіріңіз."],
+          "NFC-02": ["Атриумнан кіреберіске қарай бұрылып, оң жақ бұрыштағы ХҚКО-ға өтіңіз."],
+          "NFC-03": ["1-қабатқа түсіп, бас кіреберістің оң жақ қанатындағы ХҚКО-ға өтіңіз."],
+          "NFC-04": ["1-қабатқа түсіп, сол жақ қанаттағы «Student Service Center» белгісіне жүріңіз."]
+        }
+      },
+      {
+        id: "B1",
+        code: "B1",
+        shortLabel: "Кітапхана",
+        name: "B1 • Кітапхана & Тыныш оқу залы",
+        floor: "2-қабат",
+        category: "study",
+        hasDesks: true,
+        totalSeats: 12,
+        freeSeats: 7,
+        statusType: "free",
+        statusLabel: "7 үстел бос",
+        unitLabel: "үстел бос",
+        subtitle: "Тыныш оқу аймағы, розеткалары бар жеке үстелдер (NFC бронь)",
+        walkMetrics: { "NFC-01": "65 м • ~90 сек", "NFC-02": "45 м • ~60 сек", "NFC-03": "0 м • Осындасыз", "NFC-04": "20 м • ~25 сек" },
+        tourHash: "#media=5&yaw=120.00&pitch=-8.00&fov=105.00",
+        stepsByNfc: {
+          "NFC-01": ["Бас атриумға өтіп, орталық баспалдақпен 2-қабатқа көтеріліңіз.", "Солға бұрылып, шыны есіктер арқылы B1 Кітапханасына кіріңіз."],
+          "NFC-02": ["Атриум баспалдағымен 2-қабатқа көтеріліп, сол жақтағы шыны есікке өтіңіз."],
+          "NFC-03": ["Сіз қазір B1 Кітапхана аймағындасыз. Бос үстелді таңдап NFC арқылы бекітіңіз."],
+          "NFC-04": ["Коворкингтен шығып, дәліздің қарсы бетіндегі B1 Кітапхана есігіне кіріңіз."]
+        }
+      },
+      {
+        id: "B2",
+        code: "B2",
+        shortLabel: "Коворкинг",
+        name: "B2 • Коворкинг & Брейншторм",
+        floor: "2-қабат",
+        category: "study",
+        hasDesks: true,
+        totalSeats: 12,
+        freeSeats: 8,
+        statusType: "free",
+        statusLabel: "8 үстел бос",
+        unitLabel: "үстел бос",
+        subtitle: "Топтық жобалар, ноутбукпен жұмыс және жоғары жылдамдықты Wi-Fi",
+        walkMetrics: { "NFC-01": "70 м • ~95 сек", "NFC-02": "50 м • ~65 сек", "NFC-03": "20 м • ~25 сек", "NFC-04": "0 м • Осындасыз" },
+        tourHash: "#media=6&yaw=-45.00&pitch=-10.00&fov=105.00",
+        stepsByNfc: {
+          "NFC-01": ["Орталық баспалдақпен 2-қабатқа көтеріліңіз.", "Оң жақ қанатқа 20 метр жүріп, B2 Коворкинг аймағына өтіңіз."],
+          "NFC-02": ["2-қабатқа көтеріліп, оң жақ дәліздегі ашық кеңістікке өтіңіз."],
+          "NFC-03": ["Кітапханадан шығып, қарсы беттегі B2 Коворкинг аймағына 20 метр жүріңіз."],
+          "NFC-04": ["Сіз қазір B2 Коворкинг аймағында тұрсыз."]
+        }
+      },
+      {
+        id: "B3",
+        code: "B3",
+        shortLabel: "215-зал",
+        name: "B3 • 215-дәріс залы (Қаржы & Экономика)",
+        floor: "2-қабат",
+        category: "lecture",
+        totalSeats: 60,
+        freeSeats: 15,
+        statusType: "moderate",
+        statusLabel: "Ашық дәріс • 15 орын",
+        unitLabel: "бос орын",
+        subtitle: "Мультимедиялық проекторы бар үлкен дәріс аудиториясы",
+        walkMetrics: { "NFC-01": "80 м • ~110 сек", "NFC-02": "60 м • ~80 сек", "NFC-03": "35 м • ~45 сек", "NFC-04": "25 м • ~35 сек" },
+        tourHash: "#media=7&yaw=30.00&pitch=-12.00&fov=105.00",
+        stepsByNfc: {
+          "NFC-01": ["2-қабатқа көтеріліп, оң жақ дәліздің соңына дейін жүріңіз.", "Сол жақтағы екінші есік — B3 (215-дәріс залы)."],
+          "NFC-02": ["2-қабатқа көтеріліп, оң қанат бойымен 35 метр жүріңіз."],
+          "NFC-03": ["Кітапханадан шығып, оң қанат дәлізінің соңына қарай жүріңіз."],
+          "NFC-04": ["Коворкинг жанындағы дәлізбен 25 метр тіке жүріңіз — сол жақта 215-кабинет."]
+        }
+      },
+      {
+        id: "C1",
+        code: "C1",
+        shortLabel: "302-IT",
+        name: "C1 • 302-IT Зертхана & Компьютер сыныбы",
+        floor: "3-қабат",
+        category: "lab",
+        totalSeats: 25,
+        freeSeats: 16,
+        statusType: "free",
+        statusLabel: "16 компьютер бос",
+        unitLabel: "компьютер бос",
+        subtitle: "Бағдарламалау, Data Science және тәжірибелік жұмыс зертханасы",
+        walkMetrics: { "NFC-01": "110 м • ~2.5 мин", "NFC-02": "90 м • ~2 мин", "NFC-03": "45 м • ~60 сек", "NFC-04": "50 м • ~65 сек" },
+        tourHash: "#media=8&yaw=10.00&pitch=-10.00&fov=105.00",
+        stepsByNfc: {
+          "NFC-01": ["Орталық баспалдақ немесе лифт арқылы 3-қабатқа көтеріліңіз.", "Лифттен шыққан бойда солға бұрылыңыз — C1 (302-IT зертхана)."],
+          "NFC-02": ["Атриум жанындағы лифтпен 3-қабатқа көтеріліп, сол жақ дәлізге өтіңіз."],
+          "NFC-03": ["2-қабаттан баспалдақпен 3-қабатқа көтеріліп, солға бұрылыңыз."],
+          "NFC-04": ["Баспалдақпен 3-қабатқа көтеріліп, дәліз бойымен сол жақтағы 302-кабинетке кіріңіз."]
+        }
+      },
+      {
+        id: "C2",
+        code: "C2",
+        shortLabel: "Асхана",
+        name: "C2 • Асхана & Coffee Point",
+        floor: "1-қабат",
+        category: "food",
+        totalSeats: 50,
+        freeSeats: 24,
+        statusType: "free",
+        statusLabel: "24 үстел бос",
+        unitLabel: "үстел бос",
+        subtitle: "Негізгі студенттік асхана, кофехана және жылдам тағам аймағы",
+        walkMetrics: { "NFC-01": "40 м • ~50 сек", "NFC-02": "25 м • ~30 сек", "NFC-03": "65 м • ~85 сек", "NFC-04": "70 м • ~90 сек" },
+        tourHash: "#media=4&yaw=155.00&pitch=-12.00&fov=105.00",
+        stepsByNfc: {
+          "NFC-01": ["Бас атриумнан оң жақ қанаттағы бағыттаушы белгі бойынша жүріңіз.", "Гардероб жанынан өтіп, C2 Асхана залына кіріңіз."],
+          "NFC-02": ["Атриумның оң жақ бұрышындағы дәлізбен 25 метр жүріңіз — алдыңызда Асхана."],
+          "NFC-03": ["1-қабатқа түсіп, атриумның сол жақ қанатындағы Асханаға өтіңіз."],
+          "NFC-04": ["1-қабатқа түсіп, гардероб жанындағы C2 Асхана залына кіріңіз."]
+        }
+      }
+    ];
+
+    // Кітапхана (B1) және Коворкинг (B2) үстелдерінің нақты күйі (12 үстелден)
+    const desksData = {
+      B1: Array.from({ length: 12 }, (_, i) => ({
+        id: `B1-T${String(i + 1).padStart(2, "0")}`,
+        num: `#${String(i + 1).padStart(2, "0")}`,
+        label: i < 4 ? "Терезе жаны" : i < 8 ? "Орталық зал" : "Розеткалы",
+        occupied: [1, 3, 5, 8, 10].includes(i) // 7 бос, 5 бос емес
+      })),
+      B2: Array.from({ length: 12 }, (_, i) => ({
+        id: `B2-T${String(i + 1).padStart(2, "0")}`,
+        num: `#${String(i + 1).padStart(2, "0")}`,
+        label: i < 6 ? "Топтық үстел" : "Ноутбук аймағы",
+        occupied: [0, 4, 7, 11].includes(i) // 8 бос, 4 бос емес
+      }))
+    };
+
+    // Қосымша күйі (State)
+    let currentNfcId = "NFC-01";
+    let currentFloor = "all";
+    let searchQuery = "";
+    let selectedZoneId = null;
+    let activeDeskZone = "B1";
+    let myBookedDesk = null; // { zone: 'B1', deskId: 'B1-T01', num: '#01' }
+    let isMobileDrawerCollapsed = false;
+    let isCleanMode = false;
+
+    // URL параметрінен ?nfc=NFC-03 оқу (шынайы NFC стикермен ашқанда)
+    function initFromUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const nfcParam = params.get("nfc");
+      if (nfcParam && nfcLocations[nfcParam.toUpperCase()]) {
+        currentNfcId = nfcParam.toUpperCase();
+        document.getElementById("nfcPointSelect").value = currentNfcId;
+      }
+    }
+
+    // =========================================================================
+    // 3. A1-C2 ЖЫЛДАМ БАТЫРМАЛАРЫ ЖӘНЕ ТІЗІМ РЕНДЕРІ
+    // =========================================================================
+    function renderZoneCodeButtons() {
+      const grid = document.getElementById("zoneCodeButtonsGrid");
+      grid.innerHTML = universityZones.map(z => {
+        const isSelected = selectedZoneId === z.id;
+        return `
+          <button
+            onclick="selectZone('${z.id}')"
+            class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-all ${
+              isSelected
+                ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md scale-[1.02]"
+                : "bg-white hover:bg-blue-50 text-[#0F172A] border-slate-200/90 hover:border-[#2563EB]"
+            }"
+          >
+            <span class="text-xs font-black tracking-tight ${isSelected ? "text-white" : "text-[#2563EB]"}">${z.code}</span>
+            <span class="text-[10px] font-semibold truncate max-w-full px-1 ${isSelected ? "text-blue-100" : "text-slate-600"}">${z.shortLabel}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getStatusBadgeClasses(type) {
+      if (type === "free") return "bg-emerald-100 text-emerald-700 border-emerald-200";
+      if (type === "moderate") return "bg-amber-100 text-amber-800 border-amber-200";
+      return "bg-rose-100 text-rose-700 border-rose-200";
+    }
+
+    function getProgressBarColor(type) {
+      if (type === "free") return "bg-emerald-500";
+      if (type === "moderate") return "bg-amber-500";
+      return "bg-rose-500";
+    }
+
+    function updateTotalCounter() {
+      // B1 мен B2 бос орындарын нақты үстелдер санымен синхрондау
+      const b1Zone = universityZones.find(z => z.id === "B1");
+      const b2Zone = universityZones.find(z => z.id === "B2");
+      if (b1Zone) {
+        b1Zone.freeSeats = desksData.B1.filter(d => !d.occupied).length;
+        b1Zone.statusLabel = `${b1Zone.freeSeats} үстел бос`;
+      }
+      if (b2Zone) {
+        b2Zone.freeSeats = desksData.B2.filter(d => !d.occupied).length;
+        b2Zone.statusLabel = `${b2Zone.freeSeats} үстел бос`;
+      }
+
+      const total = universityZones.reduce((acc, z) => acc + z.totalSeats, 0);
+      const free = universityZones.reduce((acc, z) => acc + z.freeSeats, 0);
+      document.getElementById("totalFreeCounter").textContent = `${free} / ${total}`;
+    }
+
+    function renderLocationsList() {
+      updateTotalCounter();
+      renderZoneCodeButtons();
+
+      const container = document.getElementById("locationsList");
+      const filtered = universityZones.filter(zone => {
+        const matchesFloor = currentFloor === "all" || zone.floor === currentFloor;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          zone.code.toLowerCase().includes(q) ||
+          zone.name.toLowerCase().includes(q) ||
+          zone.floor.toLowerCase().includes(q) ||
+          zone.subtitle.toLowerCase().includes(q);
+
+        return matchesFloor && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 px-4 bg-white/70 rounded-2xl border border-slate-200/70">
+            <p class="text-xs font-bold text-slate-600">Іздеу бойынша аймақ табылмады</p>
+            <p class="text-[11px] text-slate-400 mt-1">A1–C2 кодын немесе кабинет нөмірін енгізіңіз</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(zone => {
+        const isSelected = zone.id === selectedZoneId;
+        const occupiedPercent = Math.round(((zone.totalSeats - zone.freeSeats) / zone.totalSeats) * 100);
+        const walkInfo = zone.walkMetrics[currentNfcId] || "~ 1 мин";
+
+        return `
+          <div
+            onclick="selectZone('${zone.id}')"
+            class="group cursor-pointer rounded-2xl p-3 transition-all border ${
+              isSelected
+                ? "bg-blue-50/95 border-[#2563EB] shadow-md"
+                : "bg-white/90 hover:bg-white border-slate-200/80 hover:border-blue-300"
+            }"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#2563EB] text-white">${zone.code}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${zone.floor}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${getStatusBadgeClasses(zone.statusType)}">
+                    ${zone.statusLabel}
+                  </span>
+                </div>
+                <h3 class="text-xs sm:text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] transition mt-1 truncate">
+                  ${zone.name}
+                </h3>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-xs sm:text-sm font-extrabold text-[#0F172A]">
+                  ${zone.freeSeats}/${zone.totalSeats}
+                </div>
+                <div class="text-[10px] text-slate-400">${zone.unitLabel}</div>
+              </div>
+            </div>
+
+            <div class="mt-2 w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+              <div class="h-full ${getProgressBarColor(zone.statusType)} transition-all duration-500" style="width: ${occupiedPercent}%"></div>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+              <span class="truncate pr-2">${walkInfo}</span>
+              <span class="text-[#2563EB] font-bold shrink-0 flex items-center gap-0.5">
+                Маршрут
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. NFC НҮКТЕСІН АУЫСТЫРУ ЖӘНЕ МАРШРУТ КАРТОЧКАСЫН АШУ
+    // =========================================================================
+    function changeNfcPoint(nfcId) {
+      if (!nfcLocations[nfcId]) return;
+      currentNfcId = nfcId;
+      const nfc = nfcLocations[nfcId];
+      document.getElementById("currentStartLabel").textContent = `Бастау: ${nfc.code} (${nfc.zoneCode})`;
+
+      // 360° камераны NFC нүктесіне бұру
+      window.location.hash = nfc.tourHash;
+      renderLocationsList();
+
+      if (selectedZoneId) {
+        selectZone(selectedZoneId);
+      }
+      showToast(`Сіздің орныңыз: ${nfc.label}`);
+    }
+
+    function simulateNfcTap() {
+      const keys = Object.keys(nfcLocations);
+      const nextIdx = (keys.indexOf(currentNfcId) + 1) % keys.length;
+      const nextNfc = keys[nextIdx];
+      document.getElementById("nfcPointSelect").value = nextNfc;
+      changeNfcPoint(nextNfc);
+    }
+
+    function selectZone(zoneId) {
+      const zone = universityZones.find(z => z.id === zoneId);
+      if (!zone) return;
+
+      selectedZoneId = zoneId;
+      renderLocationsList();
+
+      const detailCard = document.getElementById("detailCard");
+      detailCard.classList.remove("hidden");
+
+      document.getElementById("detailCodeBadge").textContent = zone.code;
+      document.getElementById("detailFloorBadge").textContent = zone.floor;
+
+      const statusBadge = document.getElementById("detailStatusBadge");
+      statusBadge.textContent = zone.statusLabel;
+      statusBadge.className = `px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${getStatusBadgeClasses(zone.statusType)}`;
+
+      document.getElementById("detailTitle").textContent = zone.name;
+      document.getElementById("detailSubtitle").textContent = zone.subtitle;
+      document.getElementById("detailSeatText").textContent = `${zone.freeSeats} / ${zone.totalSeats} ${zone.unitLabel}`;
+
+      const occupiedPercent = Math.round(((zone.totalSeats - zone.freeSeats) / zone.totalSeats) * 100);
+      const pBar = document.getElementById("detailProgressBar");
+      pBar.style.width = `${occupiedPercent}%`;
+      pBar.className = `h-full rounded-full transition-all duration-500 ${getProgressBarColor(zone.statusType)}`;
+
+      // NFC нүктесінен басталатын маршрут
+      const nfcObj = nfcLocations[currentNfcId];
+      document.getElementById("detailRouteHeader").innerHTML = `
+        <svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+        <span>${nfcObj.code} (${nfcObj.zoneCode}) → ${zone.code} Маршруты</span>
+      `;
+      document.getElementById("detailWalkTime").textContent = zone.walkMetrics[currentNfcId] || "~ 1 мин";
+
+      const steps = zone.stepsByNfc[currentNfcId] || ["Орталық бағыттаушы белгілер бойынша жүріңіз."];
+      document.getElementById("detailSteps").innerHTML = steps.map((step, idx) => `
+        <li class="flex items-start gap-2">
+          <span class="w-4 h-4 rounded-full bg-blue-100 text-[#2563EB] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span>${step}</span>
+        </li>
+      `).join("");
+
+      // Негізгі батырма мәтінін бейімдеу
+      const btnText = document.getElementById("reserveBtnText");
+      if (zone.hasDesks) {
+        btnText.textContent = "Үстел таңдау (NFC Бронь)";
+      } else {
+        btnText.textContent = "Мен жеттім (Белгілеу)";
+      }
+
+      if (zone.tourHash) {
+        window.location.hash = zone.tourHash;
+      }
+    }
+
+    function handleDetailPrimaryAction() {
+      if (!selectedZoneId) return;
+      const zone = universityZones.find(z => z.id === selectedZoneId);
+      if (!zone) return;
+
+      if (zone.hasDesks) {
+        // B1 немесе B2 үстел брондау қойындысына ауысу
+        switchMainTab("desks");
+        selectDeskZone(zone.id);
+        showToast(`${zone.code}: Бос үстелді таңдаңыз`);
+      } else {
+        showToast(`Сіз «${zone.name}» нүктесіне жеттіңіз!`);
+        closeDetailCard();
+      }
+    }
+
+    function closeDetailCard() {
+      selectedZoneId = null;
+      document.getElementById("detailCard").classList.add("hidden");
+      renderLocationsList();
+    }
+
+    function focus360View() {
+      if (!selectedZoneId) return;
+      const zone = universityZones.find(z => z.id === selectedZoneId);
+      if (zone && zone.tourHash) {
+        window.location.hash = zone.tourHash;
+        showToast(`360° камера «${zone.code}» бағытына бұрылды`);
+      }
+    }
+
+    function resetToMainEntrance() {
+      window.location.hash = "#media=4&yaw=8.15&pitch=-14.99&fov=110.00";
+      closeDetailCard();
+      showToast("Бас кіреберіс (A1) көрінісі");
+    }
+
+    // =========================================================================
+    // 5. КІТАПХАНА & КОВОРКИНГ ҮСТЕЛДЕРІН БРОНДАУ (TAB 2)
+    // =========================================================================
+    function switchMainTab(tabName) {
+      const navTab = document.getElementById("navigatorTabContent");
+      const desksTab = document.getElementById("desksTabContent");
+      const navBtn = document.getElementById("tabNavigatorBtn");
+      const desksBtn = document.getElementById("tabDesksBtn");
+
+      if (tabName === "navigator") {
+        navTab.classList.remove("hidden");
+        desksTab.classList.add("hidden");
+        navBtn.className = "flex-1 py-2 px-3 rounded-2xl text-xs font-extrabold bg-[#0F172A] text-white shadow-sm transition flex items-center justify-center gap-1.5";
+        desksBtn.className = "flex-1 py-2 px-3 rounded-2xl text-xs font-extrabold text-slate-600 hover:text-[#0F172A] hover:bg-white/70 transition flex items-center justify-center gap-1.5";
+      } else {
+        navTab.classList.add("hidden");
+        desksTab.classList.remove("hidden");
+        desksBtn.className = "flex-1 py-2 px-3 rounded-2xl text-xs font-extrabold bg-[#2563EB] text-white shadow-sm transition flex items-center justify-center gap-1.5";
+        navBtn.className = "flex-1 py-2 px-3 rounded-2xl text-xs font-extrabold text-slate-600 hover:text-[#0F172A] hover:bg-white/70 transition flex items-center justify-center gap-1.5";
+        renderDesksGrid();
+      }
+    }
+
+    function selectDeskZone(zoneCode) {
+      activeDeskZone = zoneCode;
+      const b1Btn = document.getElementById("deskZoneB1Btn");
+      const b2Btn = document.getElementById("deskZoneB2Btn");
+      const header = document.getElementById("deskZoneHeader");
+
+      if (zoneCode === "B1") {
+        b1Btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-[#2563EB] text-white transition";
+        b2Btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        header.textContent = "B1 • Кітапхана оқу залы (12 үстел)";
+      } else {
+        b2Btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-[#2563EB] text-white transition";
+        b1Btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        header.textContent = "B2 • Коворкинг аймағы (12 үстел)";
+      }
+      renderDesksGrid();
+    }
+
+    function renderDesksGrid() {
+      const grid = document.getElementById("desksGrid");
+      const list = desksData[activeDeskZone];
+
+      grid.innerHTML = list.map(desk => {
+        const isMine = myBookedDesk && myBookedDesk.deskId === desk.id;
+
+        if (isMine) {
+          return `
+            <button
+              onclick="cancelDeskBooking()"
+              class="p-2.5 rounded-xl bg-[#2563EB] text-white border-2 border-blue-800 shadow-md flex flex-col items-center justify-center transition"
+            >
+              <span class="text-xs font-black">Үстел ${desk.num}</span>
+              <span class="text-[10px] text-blue-100 font-semibold mt-0.5">Сіз брондадыңыз</span>
+            </button>
+          `;
+        }
+
+        if (desk.occupied) {
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200/80 flex flex-col items-center justify-center cursor-not-allowed opacity-75">
+              <span class="text-xs font-bold">Үстел ${desk.num}</span>
+              <span class="text-[10px] mt-0.5">Бос емес</span>
+            </div>
+          `;
+        }
+
+        return `
+          <button
+            onclick="bookDesk('${desk.id}')"
+            class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-500 text-emerald-900 hover:text-white border border-emerald-200 hover:border-emerald-600 flex flex-col items-center justify-center transition group shadow-sm"
+          >
+            <span class="text-xs font-extrabold">Үстел ${desk.num}</span>
+            <span class="text-[10px] text-emerald-700 group-hover:text-white mt-0.5">${desk.label}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function bookDesk(deskId) {
+      // Егер бұрын басқа үстел брондалған болса, оны босату
+      if (myBookedDesk) {
+        const prevList = desksData[myBookedDesk.zone];
+        const prevDesk = prevList.find(d => d.id === myBookedDesk.deskId);
+        if (prevDesk) prevDesk.occupied = false;
+      }
+
+      const list = desksData[activeDeskZone];
+      const desk = list.find(d => d.id === deskId);
+      if (!desk || desk.occupied) return;
+
+      desk.occupied = true;
+      myBookedDesk = { zone: activeDeskZone, deskId: desk.id, num: desk.num };
+
+      const banner = document.getElementById("activeBookingBanner");
+      banner.classList.remove("hidden");
+      const zoneTitle = activeDeskZone === "B1" ? "B1 Кітапхана" : "B2 Коворкинг";
+      document.getElementById("activeBookingText").textContent = `${zoneTitle} • Үстел ${desk.num} (${desk.label})`;
+
+      renderDesksGrid();
+      renderLocationsList();
+      showToast(`${zoneTitle}, Үстел ${desk.num} NFC арқылы брондалды!`);
+    }
+
+    function cancelDeskBooking() {
+      if (!myBookedDesk) return;
+      const prevList = desksData[myBookedDesk.zone];
+      const prevDesk = prevList.find(d => d.id === myBookedDesk.deskId);
+      if (prevDesk) prevDesk.occupied = false;
+
+      myBookedDesk = null;
+      document.getElementById("activeBookingBanner").classList.add("hidden");
+      renderDesksGrid();
+      renderLocationsList();
+      showToast("Үстел броны босатылды");
+    }
+
+    // =========================================================================
+    // 6. СҮЗГІЛЕР, ІЗДЕУ ЖӘНЕ ТАЗА 360° РЕЖИМ
+    // =========================================================================
+    function setFloorFilter(floor) {
+      currentFloor = floor;
+      document.querySelectorAll(".floor-btn").forEach(btn => {
+        if (btn.dataset.floor === floor) {
+          btn.className = "floor-btn active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#2563EB] text-white transition shrink-0";
+        } else {
+          btn.className = "floor-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-200/70 transition shrink-0";
+        }
+      });
+      renderLocationsList();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+      renderLocationsList();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      handleSearch("");
+    }
+
+    function toggleCleanMode() {
+      isCleanMode = !isCleanMode;
+      const elements = ["topBar", "placesDrawer", "detailCard", "aiAssistantContainer"];
+      const exitBtn = document.getElementById("exitCleanModeBtn");
+
+      if (isCleanMode) {
+        elements.forEach(id => document.getElementById(id).classList.add("opacity-0", "pointer-events-none"));
+        exitBtn.classList.remove("hidden");
+      } else {
+        elements.forEach(id => document.getElementById(id).classList.remove("opacity-0", "pointer-events-none"));
+        exitBtn.classList.add("hidden");
+      }
+    }
+
+    function toggleMobileDrawer() {
+      const body = document.getElementById("drawerBody");
+      const chevron = document.getElementById("mobileDrawerChevron");
+      isMobileDrawerCollapsed = !isMobileDrawerCollapsed;
+
+      if (isMobileDrawerCollapsed) {
+        body.classList.add("hidden");
+        chevron.style.transform = "rotate(180deg)";
+      } else {
+        body.classList.remove("hidden");
+        chevron.style.transform = "rotate(0deg)";
+      }
+    }
+
+    // =========================================================================
+    // 7. QADAM AI НАВИГАТОР (КАБИНЕТ ТАБУ ЖӘНЕ МАРШРУТ ҚҰРУ)
+    // =========================================================================
+    function toggleAIChat() {
+      const chatWin = document.getElementById("aiChatWindow");
+      chatWin.classList.toggle("hidden");
+      if (!chatWin.classList.contains("hidden")) {
+        document.getElementById("aiInput").focus();
+      }
+    }
+
+    function askQuickQuestion(question) {
+      appendMessage("user", question);
+      setTimeout(() => {
+        const reply = generateAIResponse(question);
+        appendMessage("ai", reply.text, reply.zoneId);
+      }, 280);
+    }
+
+    function handleUserChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("aiInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      askQuickQuestion(text);
+    }
+
+    function appendMessage(sender, htmlText, targetZoneId = null) {
+      const container = document.getElementById("aiMessages");
+      const wrapper = document.createElement("div");
+
+      if (sender === "user") {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="bg-[#2563EB] text-white rounded-2xl rounded-tr-none px-3.5 py-2.5 text-xs max-w-[82%] shadow-sm leading-relaxed">
+            ${escapeHtml(htmlText)}
+          </div>
+        `;
+      } else {
+        wrapper.className = "flex items-start gap-2";
+        const actionButton = targetZoneId
+          ? `<button onclick="selectZone('${targetZoneId}')" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#2563EB] text-white text-[11px] font-bold transition shadow-sm">
+              <svg class="w-3.5 h-3.5 text-[#60A5FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+              Маршрутты ашу (${targetZoneId})
+            </button>`
+          : "";
+
+        wrapper.innerHTML = `
+          <div class="w-6 h-6 rounded-lg bg-[#2563EB] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">AI</div>
+          <div class="bg-white rounded-2xl rounded-tl-none p-3 text-xs text-slate-700 shadow-sm border border-slate-200/70 max-w-[86%] leading-relaxed">
+            <div>${htmlText}</div>
+            ${actionButton}
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function generateAIResponse(query) {
+      const q = query.toLowerCase();
+      const nfcObj = nfcLocations[currentNfcId];
+
+      // Аймақ кодын немесе кілт сөздерді анықтау
+      let matchedZone = null;
+      if (q.includes("a1") || q.includes("кіреберіс") || q.includes("ресепшн")) matchedZone = universityZones.find(z => z.id === "A1");
+      else if (q.includes("a2") || q.includes("атриум") || q.includes("холл")) matchedZone = universityZones.find(z => z.id === "A2");
+      else if (q.includes("a3") || q.includes("хқко") || q.includes("қызмет") || q.includes("анықтама")) matchedZone = universityZones.find(z => z.id === "A3");
+      else if (q.includes("b1") || q.includes("кітапхана") || q.includes("библиотека")) matchedZone = universityZones.find(z => z.id === "B1");
+      else if (q.includes("b2") || q.includes("коворкинг")) matchedZone = universityZones.find(z => z.id === "B2");
+      else if (q.includes("b3") || q.includes("215")) matchedZone = universityZones.find(z => z.id === "B3");
+      else if (q.includes("c1") || q.includes("302") || q.includes("it") || q.includes("компьютер")) matchedZone = universityZones.find(z => z.id === "C1");
+      else if (q.includes("c2") || q.includes("асхана") || q.includes("кофе") || q.includes("тамақ")) matchedZone = universityZones.find(z => z.id === "C2");
+
+      if (matchedZone) {
+        const steps = matchedZone.stepsByNfc[currentNfcId] || [];
+        const walkTime = matchedZone.walkMetrics[currentNfcId] || "~ 1 мин";
+        // Картада маршрутты автоматты түрде ашу
+        selectZone(matchedZone.id);
+        return {
+          text: `<strong>${matchedZone.name}</strong> (${matchedZone.floor}) табылды!<br>• Бос орын: <strong>${matchedZone.freeSeats}/${matchedZone.totalSeats}</strong> (${matchedZone.statusLabel})<br>• <strong>${nfcObj.code}</strong> нүктесінен қашықтық: <strong>${walkTime}</strong><br>• Бағыт: ${steps.join(" ")}`,
+          zoneId: matchedZone.id
+        };
+      }
+
+      if (q.includes("бос") || q.includes("қай жерде") || q.includes("үстел")) {
+        const freeZones = [...universityZones].sort((a, b) => b.freeSeats - a.freeSeats);
+        const top3 = freeZones.slice(0, 3).map(z => `• <strong>${z.code} (${z.shortLabel})</strong>: ${z.freeSeats}/${z.totalSeats} ${z.unitLabel}`).join("<br>");
+        return {
+          text: `Қазіргі сәтте ең көп бос орындар мына аймақтарда:<br>${top3}<br>Төмендегі батырма арқылы бірден маршрут аша аласыз:`,
+          zoneId: freeZones[0].id
+        };
+      }
+
+      return {
+        text: `Қай кабинет немесе аймақ керек екенін жазыңыз (мысалы: <strong>B1 Кітапхана</strong>, <strong>A3 ХҚКО</strong>, <strong>215</strong> немесе <strong>302</strong>). Мен <strong>${nfcObj.label}</strong> орнынан тікелей бағыт құрып беремін!`,
+        zoneId: "B1"
+      };
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // =========================================================================
+    // 8. ХАБАРЛАМА (TOAST) ЖӘНЕ БАСТАПҚЫ ІСКЕ ҚОСУ
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastText").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2800);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initFromUrlParams();
+      renderLocationsList();
+      renderDesksGrid();
+    });
+  </script>
+</body>
+</html>
